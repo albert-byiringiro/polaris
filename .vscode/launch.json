@@ -2,33 +2,49 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "polaris-for-vscode: client",
-      "type": "extensionHost",
+      "name": "Debug SST",
+      "type": "node",
       "request": "launch",
-      "runtimeExecutable": "${execPath}/polaris-for-vscode",
-      "args": [
-        "--extensionDevelopmentPath=${workspaceRoot}/polaris-for-vscode"
-      ],
-      "outFiles": ["${workspaceRoot}/polaris-for-vscode/dist/**/*.js"],
-      "preLaunchTask": "polaris-for-vscode: start-dev",
-      "postDebugTask": "polaris-for-vscode: stop-dev"
+      "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/sst",
+      "runtimeArgs": ["dev", "--increase-timeout"],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      // sourceMapRenames helps with the loading spinner when debugging and viewing local variables
+      "sourceMapRenames": false,
+      "env": {
+        "AWS_PROFILE": "flo-ct-flo360"
+      }
     },
     {
-      "name": "polaris-for-vscode: server",
+      "name": "Debug Tests - Unit",
       "type": "node",
-      "request": "attach",
-      "port": 6009,
-      "restart": true,
-      "outFiles": ["${workspaceRoot}/polaris-for-vscode/dist/**/*.js"]
-    }
-  ],
-  "compounds": [
+      "request": "launch",
+      "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/sst",
+      "runtimeArgs": ["bind", "yarn", "\"jest\"", "\"--watch\"", "\"--config\"", "\"./jest.unit.config.cjs\"", "\"${input:scopeTestsFileName}\""],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "AWS_PROFILE": "flo-ct-flo360"
+      },
+    },
     {
-      "name": "polaris-for-vscode: debug",
-      "configurations": [
-        "polaris-for-vscode: client",
-        "polaris-for-vscode: server"
-      ]
+      "name": "Debug Tests - E2E",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "${workspaceRoot}/node_modules/.bin/sst",
+      "runtimeArgs": ["bind", "yarn", "\"vitest\"", "\"--config\"", "\"./vitest.e2e.config.ts\"", "\"${input:scopeTestsFileName}\""],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "env": {
+        "AWS_PROFILE": "flo-ct-flo360"
+      },
+    },
+  ],
+  "inputs": [
+    {
+      "id": "scopeTestsFileName",
+      "type": "promptString",
+      "description": "Partial file name to scope test debugging to. ex. arena. Leave blank to run all tests.",
     }
   ]
 }
